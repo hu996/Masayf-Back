@@ -11,12 +11,12 @@ public static class DbInitializer
     {
         await db.Database.MigrateAsync();
         await EnsureImageMetadataColumnsAsync(db);
-        await EnsureCityImagesTableAsync(db);
 
         await SeedRolesAndAdminAsync(userManager, roleManager);
         await SeedAdminPermissionsAsync(db);
         await SeedLookupsAsync(db);
         await SeedAppSettingsAsync(db);
+        await SeedAnalyticsPermissions.SeedAnalyticsPermissionsAsync(db);
         await SeedTravelDataAsync(db);
     }
 
@@ -305,6 +305,11 @@ public static class DbInitializer
             new PermissionSeed("admin.users.create", "إضافة مستخدم إدارة", "Create admin user", "AdminUsers", "Create", "Administration", 20, false),
             new PermissionSeed("admin.users.edit", "تعديل مستخدم إدارة", "Edit admin user", "AdminUsers", "Update", "Administration", 30, false),
             new PermissionSeed("admin.users.managePermissions", "إدارة الصلاحيات", "Manage permissions", "AdminPermissions", "Catalog", "Administration", 40, false),
+            new PermissionSeed("admin.support.view", "عرض الشكاوى والمقترحات", "View support tickets", "AdminSupport", "Get", "Support", 10, true),
+            new PermissionSeed("admin.support.reply", "الرد على الشكاوى والمقترحات", "Reply to support tickets", "AdminSupport", "Reply", "Support", 20, false),
+            new PermissionSeed("admin.support.assign", "إسناد الشكوى", "Assign support ticket", "AdminSupport", "Assign", "Support", 30, false),
+            new PermissionSeed("admin.support.close", "إغلاق الشكوى", "Close support ticket", "AdminSupport", "UpdateStatus", "Support", 40, false),
+            new PermissionSeed("admin.support.delete", "حذف الشكوى", "Delete support ticket", "AdminSupport", "Delete", "Support", 50, false),
 
             new PermissionSeed("admin.roles.view", "عرض الأنواع", "View roles", "AdminRoles", "Get", "Administration", 10, true),
             new PermissionSeed("admin.roles.create", "إضافة نوع مستخدم", "Create role", "AdminRoles", "Create", "Administration", 20, false),
@@ -345,12 +350,13 @@ public static class DbInitializer
         await SyncRolePermissionsAsync(db, "Manager", await db.SystemPermissions.Where(x =>
             x.Code != "admin.roles.managePermissions" &&
             x.Code != "admin.users.managePermissions" &&
-            x.Code != "admin.settings.manage").Select(x => x.Id).ToListAsync());
+            x.Code != "admin.settings.manage" &&
+            x.Code != "admin.support.delete").Select(x => x.Id).ToListAsync());
 
         var lawyerCodes = new[] { "admin.dashboard.view", "admin.experiences.view", "admin.experiences.manage", "admin.places.view" };
         await SyncRolePermissionsAsync(db, "Lawyer", await db.SystemPermissions.Where(x => lawyerCodes.Contains(x.Code)).Select(x => x.Id).ToListAsync());
 
-        var secretaryCodes = new[] { "admin.dashboard.view", "admin.cities.view", "admin.lookups.view", "admin.users.view", "admin.places.view" };
+        var secretaryCodes = new[] { "admin.dashboard.view", "admin.cities.view", "admin.lookups.view", "admin.users.view", "admin.places.view", "admin.support.view" };
         await SyncRolePermissionsAsync(db, "Secretary", await db.SystemPermissions.Where(x => secretaryCodes.Contains(x.Code)).Select(x => x.Id).ToListAsync());
 
         var hrCodes = new[] { "admin.dashboard.view", "admin.users.view", "admin.users.edit" };
@@ -555,32 +561,6 @@ IF COL_LENGTH('dbo.PlaceImages', 'UploadedByUserId') IS NULL ALTER TABLE [dbo].[
 IF COL_LENGTH('dbo.TripExperiencePhotos', 'Caption') IS NULL ALTER TABLE [dbo].[TripExperiencePhotos] ADD [Caption] nvarchar(500) NULL;
 IF COL_LENGTH('dbo.TripExperiencePhotos', 'SortOrder') IS NULL ALTER TABLE [dbo].[TripExperiencePhotos] ADD [SortOrder] int NOT NULL CONSTRAINT [DF_TripExperiencePhotos_SortOrder] DEFAULT(0);
 IF COL_LENGTH('dbo.TripExperiencePhotos', 'UploadedByUserId') IS NULL ALTER TABLE [dbo].[TripExperiencePhotos] ADD [UploadedByUserId] uniqueidentifier NULL;
-""");
-    }
-
-    private static async Task EnsureCityImagesTableAsync(ApplicationDbContext db)
-    {
-        await db.Database.ExecuteSqlRawAsync("""
-IF OBJECT_ID('dbo.CityImages', 'U') IS NULL
-BEGIN
-    CREATE TABLE [dbo].[CityImages](
-        [Id] uniqueidentifier NOT NULL CONSTRAINT [DF_CityImages_Id] DEFAULT NEWID(),
-        [CreatedAt] datetime2 NOT NULL CONSTRAINT [DF_CityImages_CreatedAt] DEFAULT GETUTCDATE(),
-        [UpdatedAt] datetime2 NULL,
-        [IsDeleted] bit NOT NULL CONSTRAINT [DF_CityImages_IsDeleted] DEFAULT(0),
-        [CityId] uniqueidentifier NOT NULL,
-        [ImageUrl] nvarchar(1000) NOT NULL,
-        [Caption] nvarchar(500) NULL,
-        [IsMain] bit NOT NULL CONSTRAINT [DF_CityImages_IsMain] DEFAULT(0),
-        [SortOrder] int NOT NULL CONSTRAINT [DF_CityImages_SortOrder] DEFAULT(0),
-        [UploadedByUserId] uniqueidentifier NULL,
-        CONSTRAINT [PK_CityImages] PRIMARY KEY CLUSTERED ([Id] ASC),
-        CONSTRAINT [FK_CityImages_Cities_CityId] FOREIGN KEY([CityId]) REFERENCES [dbo].[Cities] ([Id]) ON DELETE CASCADE
-    );
-
-    CREATE UNIQUE INDEX [IX_CityImages_CityId_IsMain] ON [dbo].[CityImages] ([CityId], [IsMain]) WHERE [IsMain] = 1;
-    CREATE INDEX [IX_CityImages_CityId_SortOrder] ON [dbo].[CityImages] ([CityId], [SortOrder]);
-END
 """);
     }
 

@@ -56,6 +56,8 @@ public static class DependencyInjection
         services.AddScoped<IFavoriteService, FavoriteService>();
         services.AddScoped<ILookupService, LookupService>();
         services.AddScoped<IAdminPermissionService, AdminPermissionService>();
+        services.AddScoped<IAnalyticsService, AnalyticsService>();
+        services.AddScoped<ISupportTicketService, SupportTicketService>();
         services.AddScoped<ISavedTripPlanService, SavedTripPlanService>();
         services.AddScoped<ISavedDestinationService, SavedDestinationService>();
         services.AddSingleton<IImageStorage, LocalImageStorage>();

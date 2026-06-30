@@ -31,9 +31,13 @@ public interface IApplicationDbContext
     DbSet<LookupType> LookupTypes { get; }
     DbSet<LookupItem> LookupItems { get; }
     DbSet<AppSetting> AppSettings { get; }
+    DbSet<SitePageView> SitePageViews { get; }
     DbSet<SystemPermission> SystemPermissions { get; }
     DbSet<RolePermission> RolePermissions { get; }
     DbSet<AdminPermissionGrant> AdminPermissionGrants { get; }
+    DbSet<SupportTicket> SupportTickets { get; }
+    DbSet<SupportTicketAttachment> SupportTicketAttachments { get; }
+    DbSet<SupportTicketReply> SupportTicketReplies { get; }
     DbSet<SavedTripPlan> SavedTripPlans { get; }
     DbSet<SavedDestination> SavedDestinations { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
