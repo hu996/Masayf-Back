@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+.tmp-build/
+src/Masayef.Api/Logs/
+src/Masayef.Api/wwwroot/uploads/
+publish/
+.publish-obj/
+*.pubxml.user
+appsettings.Local.json
+*.log
+*.user

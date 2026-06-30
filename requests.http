@@ -1,0 +1,23 @@
+@base=https://localhost:7147
+POST {{base}}/api/Auth/Login
+Content-Type: application/json
+
+{
+  "email":"admin@masayef.local",
+  "password":"Admin@123456"
+}
+
+###
+GET {{base}}/api/Cities/GetGovernorates
+
+###
+POST {{base}}/api/BudgetPlanner/FindBestCities
+Content-Type: application/json
+
+{
+  "budget":15000,
+  "peopleCount":4,
+  "daysCount":5,
+  "tripType":1,
+  "foodLevel":"Economy"
+}
